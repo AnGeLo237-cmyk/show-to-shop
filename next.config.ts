@@ -16,6 +16,9 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // ✅ Désactive le badge Next.js en bas à droite en dev
+  //    (il interceptait les clics Playwright sur le bouton panier)
+  devIndicators: false,  
 };
 
 const withNextIntl = createNextIntlPlugin("./i18n/request.ts");

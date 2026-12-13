@@ -15,6 +15,7 @@ import { ProductDetail } from "./ProductDetail"
 import { YouMightLike } from "../_components/YouMightLike"
 import { RealtimeShopListener } from "@/components/vitrine/RealtimeShopListener"
 import { TrackView } from "./TrackView"
+import { connection } from "next/server"
 
 export const instant = false
 
@@ -23,6 +24,7 @@ export async function generateMetadata({
 }: {
   params: Promise<{ slug: string; productSlug: string }>
 }) {
+  await connection()
   const { slug, productSlug } = await params
   const shop = await getShopBySlug(slug)
   if (!shop) return { title: "Boutique introuvable" }

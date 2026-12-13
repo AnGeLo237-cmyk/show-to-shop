@@ -1,53 +1,99 @@
 // =============================================================================
-// PAGE DASHBOARD (/dashboard)
+// PAGE DASHBOARD (/dashboard) — Hub d'accueil
 // -----------------------------------------------------------------------------
-// Le layout parent gère la sidebar et la déconnexion.
-// Cette page se concentre sur le contenu : infos utilisateur + accès rapides.
+// Vue d'ensemble rapide pour le commerçant :
+//   · Salutation + aperçu
+//   · 4 KPI cards (compteurs — PAS d'analytics qui sont sur /statistiques)
+//   · Aperçu de la vitrine
+//   · 3 dernières demandes (aperçu)
+//   · 3 derniers produits (aperçu)
+//   · Actions rapides
+//   · Alertes intelligentes
+//
+// ⚠️ Ne duplique PAS /dashboard/statistiques (vues, clics, graphiques).
 // =============================================================================
 
-import { redirect } from "next/navigation"
-import { createClient } from "@/lib/supabase/server"
-import { UserCreatedAt } from "./UserCreatedAt"
 import { connection } from "next/server"
+import { redirect } from "next/navigation"
+import { getTranslations } from "next-intl/server"
+import { createClient } from "@/lib/supabase/server"
+import { getDashboardData } from "@/lib/dashboard/get-dashboard-data"
+import { KpiCard } from "./_components/KpiCard"
+import { ShopPreview } from "./_components/ShopPreview"
+import { RecentInquiries } from "./_components/RecentInquiries"
+import { RecentProducts } from "./_components/RecentProducts"
+import { QuickActions } from "./_components/QuickActions"
+import { AlertsPanel } from "./_components/AlertsPanel"
 
-export const instant = false // ← ajouter cette ligne
+export const instant = false
 
 export default async function DashboardPage() {
   await connection()
 
   const supabase = await createClient()
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect("/login")
 
-  // Redirection vers l'onboarding si aucune boutique n'existe
-  const { count } = await supabase
-    .from("shops")
-    .select("id", { count: "exact", head: true })
-    .eq("owner_id", user.id)
-  if ((count ?? 0) === 0) redirect("/dashboard/onboarding")
+  const data = await getDashboardData(user.id)
+
+  // Pas de boutique → onboarding
+  if (!data) redirect("/dashboard/onboarding")
+
+  const t = await getTranslations("dashboard.home")
 
   return (
-    <section className="space-y-6">
-      <h1 className="text-xl font-semibold">Tableau de bord</h1>
+    <section data-testid="dashboard-home" className="space-y-8">
+      {/* --- Salutation ------------------------------------------------- */}
+      <header>
+        <h1 className="text-2xl font-semibold text-on-surface">
+          {t("greeting")}
+        </h1>
+        <p className="text-sm text-on-surface-muted mt-1">
+          {t("subtitle")}
+        </p>
+      </header>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="p-4 bg-white rounded border border-gray-200">
-          <p className="text-xs uppercase text-gray-500 mb-1">Email</p>
-          <p className="text-sm">{user.email}</p>
-        </div>
-        <div className="p-4 bg-white rounded border border-gray-200">
-          <p className="text-xs uppercase text-gray-500 mb-1">Compte créé le</p>
-          <p className="text-sm"><UserCreatedAt iso={user.created_at} /></p>
-        </div>
+      {/* --- Alertes ---------------------------------------------------- */}
+      <AlertsPanel alerts={data.alerts} />
+
+      {/* --- KPI cards (compteurs uniquement) --------------------------- */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <KpiCard
+          label={t("kpi.totalProducts")}
+          value={data.counts.productsTotal}
+          href="/dashboard/produits"
+        />
+        <KpiCard
+          label={t("kpi.publishedProducts")}
+          value={data.counts.productsPublished}
+          href="/dashboard/produits"
+          accent="green"
+        />
+        <KpiCard
+          label={t("kpi.unreadInquiries")}
+          value={data.counts.inquiriesUnread}
+          href="/dashboard/demandes"
+          accent={data.counts.inquiriesUnread > 0 ? "orange" : "default"}
+        />
+        <KpiCard
+          label={t("kpi.draftProducts")}
+          value={data.counts.productsDraft}
+          href="/dashboard/produits"
+          accent={data.counts.productsDraft > 0 ? "orange" : "default"}
+        />
       </div>
 
-      <p className="text-sm text-gray-600">
-        Les modules Produits, Catégories, Demandes et Statistiques arrivent dans
-        les prochaines phases. Utilisez la navigation à gauche pour y accéder.
-      </p>
+      {/* --- Aperçu vitrine --------------------------------------------- */}
+      <ShopPreview shop={data.shop} />
+
+      {/* --- 2 colonnes : Demandes + Produits récents ------------------ */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <RecentInquiries inquiries={data.recentInquiries} />
+        <RecentProducts products={data.recentProducts} />
+      </div>
+
+      {/* --- Actions rapides -------------------------------------------- */}
+      <QuickActions />
     </section>
   )
 }

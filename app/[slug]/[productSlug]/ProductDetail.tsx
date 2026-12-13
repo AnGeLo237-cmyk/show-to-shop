@@ -118,7 +118,9 @@ export function ProductDetail({
             </div>
           )}
 
-          <div className="pt-4">
+            {/* CTAs */}
+            <div className="pt-4 space-y-4">
+              {/* Bouton WhatsApp — pleine largeur */}
               {!isOutOfStock && (
                 <WhatsAppButton
                   phoneNumber={shop.whatsapp_number}
@@ -129,6 +131,7 @@ export function ProductDetail({
                 />
               )}
 
+              {/* Bouton Ajouter au panier — avec hover lift + glow */}
               <AddToCartButton
                 product={{
                   productId: product.id,
@@ -140,13 +143,16 @@ export function ProductDetail({
                   stock: product.stock,
                 }}
                 variant="detail"
-              />              
+              />
 
-              {/* ✅ Nouveau : bouton secondaire pour le formulaire */}
+              {/* Bouton Autre question */}
               <button
                 type="button"
                 onClick={() => setContactOpen(true)}
-                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg border-2 border-on-surface/20 text-on-surface text-sm font-medium hover:border-on-surface/40 hover:bg-on-surface/5 transition"
+                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg
+                          border-2 border-on-surface/20 text-on-surface text-sm font-medium
+                          hover:border-on-surface/40 hover:bg-on-surface/5
+                          transition-colors"
               >
                 💬 {tContact("openButton")}
               </button>

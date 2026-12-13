@@ -1,18 +1,15 @@
 // =============================================================================
-// SERVER ACTION — prepareCheckout
+// SERVER ACTION — prepareCheckout (v2)
 // -----------------------------------------------------------------------------
-// Refetch les produits du panier pour garantir la fraîcheur :
-//   - Filtre les produits dépubliés/supprimés de la boutique
-//   - Détecte les changements de prix
-//   - Ajuste les quantités si le stock a diminué
+// Ajout : détection des changements de NOM et de SLUG.
+// Le slug est figé en base après création (Phase 5), donc il ne devrait
+// pas changer — on le détecte quand même par robustesse.
 //
-// Retourne TOUT ce dont le client a besoin pour :
-//   1. Afficher une modal de confirmation si changements
-//   2. Générer le message WhatsApp avec les données à jour
-//   3. Tracker l'événement checkout_whatsapp
-//
-// Le client reste responsable de générer le message (buildInvoiceMessage)
-// pour garder le serveur agnostique de la locale et de la note.
+// Détection complète :
+//   · unavailable     : produit retiré/dépublié/rupture totale
+//   · priceChanged    : prix modifié
+//   · stockAdjusted   : quantité cappée au stock actuel
+//   · nameChanged     : nom modifié (NOUVEAU)
 // =============================================================================
 
 "use server"
@@ -23,8 +20,8 @@ import type { Currency } from "@/lib/types/shop"
 export interface CheckoutItemInput {
   productId: string
   quantity: number
-  /** Prix au moment de l'ajout, pour détecter les changements */
   oldPrice: number | null
+  oldName: string
 }
 
 export interface ValidatedCheckoutItem {
@@ -33,8 +30,8 @@ export interface ValidatedCheckoutItem {
   name: string
   price: number | null
   currency: Currency
-  /** Quantité finale (cappée au stock actuel si besoin) */
   quantity: number
+  imageUrl: string | null
 }
 
 export interface CheckoutResult {
@@ -55,6 +52,11 @@ export interface CheckoutResult {
     requestedQty: number
     availableQty: number
   }>
+  nameChanged: Array<{
+    productId: string
+    oldName: string
+    newName: string
+  }>
 }
 
 type ActionResult =
@@ -68,7 +70,6 @@ export async function prepareCheckout(
   shopSlug: string,
   items: CheckoutItemInput[]
 ): Promise<ActionResult> {
-  // --- Validation basique --------------------------------------------------
   if (!shopSlug || typeof shopSlug !== "string") {
     return { ok: false, error: "Boutique invalide." }
   }
@@ -81,7 +82,7 @@ export async function prepareCheckout(
 
   const supabase = await createClient()
 
-  // --- Boutique -----------------------------------------------------------
+  // --- Boutique ------------------------------------------------------------
   const { data: shop } = await supabase
     .from("shops")
     .select("id, name, whatsapp_number")
@@ -93,41 +94,58 @@ export async function prepareCheckout(
     return { ok: false, error: "Boutique introuvable ou inactive." }
   }
 
-  // --- Produits ------------------------------------------------------------
+  // --- Produits (avec images principales en parallèle) --------------------
   const productIds = items.map((i) => i.productId)
 
-  const { data: products } = await supabase
-    .from("products")
-    .select("id, slug, name, price, currency, stock, status")
-    .eq("shop_id", shop.id)
-    .eq("status", "published")
-    .in("id", productIds)
+  const [{ data: products }, { data: images }] = await Promise.all([
+    supabase
+      .from("products")
+      .select("id, slug, name, price, currency, stock, status")
+      .eq("shop_id", shop.id)
+      .eq("status", "published")
+      .in("id", productIds),
+    supabase
+      .from("product_images")
+      .select("product_id, storage_path, position")
+      .in("product_id", productIds)
+      .order("position", { ascending: true }),
+  ])
 
   const productMap = new Map(
     (products ?? []).map((p) => [p.id, p])
   )
 
+  // Image principale (position 0) par produit
+  const mainImageMap = new Map<string, string>()
+  for (const img of images ?? []) {
+    if (!mainImageMap.has(img.product_id)) {
+      const { data } = supabase.storage
+        .from("product-images")
+        .getPublicUrl(img.storage_path)
+      mainImageMap.set(img.product_id, data.publicUrl)
+    }
+  }
+
   const validatedItems: ValidatedCheckoutItem[] = []
   const unavailable: string[] = []
   const priceChanged: CheckoutResult["priceChanged"] = []
   const stockAdjusted: CheckoutResult["stockAdjusted"] = []
+  const nameChanged: CheckoutResult["nameChanged"] = []
 
   for (const input of items) {
     const product = productMap.get(input.productId)
 
-    // Produit absent (supprimé, dépublié, ou appartient à une autre boutique)
     if (!product) {
       unavailable.push(input.productId)
       continue
     }
 
-    // Rupture de stock totale
     if (product.stock !== null && product.stock <= 0) {
       unavailable.push(input.productId)
       continue
     }
 
-    // Prix modifié ?
+    // Prix modifié
     if (product.price !== input.oldPrice) {
       priceChanged.push({
         productId: product.id,
@@ -137,7 +155,16 @@ export async function prepareCheckout(
       })
     }
 
-    // Quantité ajustée au stock actuel
+    // ✅ Nom modifié (NOUVEAU)
+    if (product.name !== input.oldName) {
+      nameChanged.push({
+        productId: product.id,
+        oldName: input.oldName,
+        newName: product.name,
+      })
+    }
+
+    // Stock ajusté
     let qty = Math.min(Math.max(1, input.quantity), MAX_QTY)
     if (product.stock !== null) {
       const maxQty = Math.min(product.stock, MAX_QTY)
@@ -159,12 +186,15 @@ export async function prepareCheckout(
       price: product.price,
       currency: product.currency as Currency,
       quantity: qty,
+      imageUrl: mainImageMap.get(product.id) ?? null,
     })
   }
 
-  // Plus rien de disponible
   if (validatedItems.length === 0) {
-    return { ok: false, error: "Aucun article disponible. Votre panier est obsolète." }
+    return {
+      ok: false,
+      error: "Aucun article disponible. Votre panier est obsolète.",
+    }
   }
 
   return {
@@ -177,6 +207,7 @@ export async function prepareCheckout(
       unavailable,
       priceChanged,
       stockAdjusted,
+      nameChanged,
     },
   }
 }

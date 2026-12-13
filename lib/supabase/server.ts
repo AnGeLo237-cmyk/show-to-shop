@@ -19,12 +19,41 @@
 //    Toujours faire `await createClient()`.
 // =============================================================================
 
-import { createServerClient } from '@supabase/ssr'
-import { cookies } from 'next/headers'
+import { createServerClient } from "@supabase/ssr"
+import { cookies } from "next/headers"
+
+// ✅ fetch avec timeout plus long + 1 retry pour les erreurs réseau
+async function fetchWithRetry(
+  input: RequestInfo | URL,
+  init?: RequestInit
+): Promise<Response> {
+  const MAX_ATTEMPTS = 2
+  const TIMEOUT_MS = 30_000
+
+  let lastError: unknown
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+    const controller = new AbortController()
+    const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS)
+
+    try {
+      const response = await fetch(input, {
+        ...init,
+        signal: controller.signal,
+      })
+      clearTimeout(timeout)
+      return response
+    } catch (err) {
+      clearTimeout(timeout)
+      lastError = err
+      if (attempt < MAX_ATTEMPTS - 1) {
+        await new Promise((r) => setTimeout(r, 1000))
+      }
+    }
+  }
+  throw lastError
+}
 
 export async function createClient() {
-  // Récupère le "cookie store" de la requête en cours.
-  // En Next.js 15, cette fonction est asynchrone.
   const cookieStore = await cookies()
 
   return createServerClient(
@@ -32,38 +61,21 @@ export async function createClient() {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
       cookies: {
-        // --- Lecture des cookies ---
-        // `getAll` retourne tous les cookies de la requête.
-        // On utilise cette méthode (et non `get`) car les anciennes méthodes
-        // sont dépréciées et cassent @supabase/ssr récent.
         getAll() {
           return cookieStore.getAll()
         },
-
-        // --- Écriture des cookies ---
-        // Appelée quand Supabase doit rafraîchir le jeton d'accès,
-        // par exemple après un signIn ou un refresh automatique.
         setAll(cookiesToSet) {
           try {
             cookiesToSet.forEach(({ name, value, options }) =>
               cookieStore.set(name, value, options)
             )
           } catch {
-            // Ce bloc catch est VOLONTAIRE et important.
-            //
-            // Contexte : dans un Server Component (pendant le rendu d'une page),
-            // les cookies sont en LECTURE SEULE. Tenter de les écrire lève une
-            // exception, ce qui ferait planter la page.
-            //
-            // Pourquoi ignorer ? Parce que c'est le MIDDLEWARE qui a la
-            // responsabilité de rafraîchir les cookies avant que la requête
-            // n'atteigne le Server Component. Quand on arrive ici, la session
-            // est déjà à jour. Le catch évite juste un crash inutile.
-            //
-            // ⚠️ Ne pas retirer ce try/catch sans avoir vérifié que le
-            //    middleware tourne bien sur toutes les routes concernées.
+            // Silencieux : géré par le middleware
           }
         },
+      },
+      global: {
+        fetch: fetchWithRetry,  // ✅ utilise notre fetch custom
       },
     }
   )

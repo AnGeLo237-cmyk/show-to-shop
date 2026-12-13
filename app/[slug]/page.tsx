@@ -11,9 +11,6 @@ import {
   getShopBySlug,
   getShopCategories,
   getShopProducts,
-  getLastCatalogUpdate,
-  getShopCoverImage,
-  getFeaturedProducts,
   extractTagline,
 } from "@/lib/vitrine/get-shop-by-slug"
 import { loadMessages } from "@/lib/vitrine/load-messages"
@@ -56,14 +53,22 @@ export default async function ShopPage({
   const shop = await getShopBySlug(slug)
   if (!shop) notFound()
 
-  // Charge produits, catégories, mise à jour, cover en parallèle
-  const [categories, products, lastCatalogUpdate, coverImageUrl] =
-    await Promise.all([
-      getShopCategories(shop.id),
-      getShopProducts(shop.id),
-      getLastCatalogUpdate(shop),
-      getShopCoverImage(shop.id),
-    ])
+  // ✅ Réduit de 4 → 2 requêtes parallèles
+  //    · getShopProducts fait déjà 2 reqs (produits + images)
+  //    · getShopCategories fait 1 req
+  //    · On supprime getLastCatalogUpdate (utilise shop.updated_at)
+  //    · On supprime getShopCoverImage (fallback sur gradient)
+  const [categories, products] = await Promise.all([
+    getShopCategories(shop.id),
+    getShopProducts(shop.id),
+  ])
+
+  // Dernière mise à jour : dérivée de shop.updated_at (déjà chargé)
+  const lastCatalogUpdate = shop.updated_at ? new Date(shop.updated_at) : null
+
+  // Image de couverture : première image du 1er produit featured (déjà chargée)
+  const featuredProduct = products.find((p) => p.is_featured && p.images[0])
+  const coverImageUrl = featuredProduct?.images[0]?.public_url ?? null
 
   // Compteur de produits par catégorie (pour les chips)
   const categoryCountMap = new Map<string, number>()
@@ -90,14 +95,12 @@ export default async function ShopPage({
         new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
     )
     .slice(0, 6)
+    
+  // Simplification : réutilise les produits déjà chargés
   const newestIds = new Set(newest.map((p) => p.id))
-
-  // Coups de cœur : featured HORS nouveautés (évite le doublon visuel)
-  const featured = await getFeaturedProducts(
-    shop.id,
-    Array.from(newestIds),
-    4
-  )
+  const featured = products
+    .filter((p) => p.is_featured && !newestIds.has(p.id))
+    .slice(0, 4)
 
   const messages = loadMessages(shop.language)
   const t = createTranslator({
@@ -111,6 +114,7 @@ export default async function ShopPage({
     : null
 
   const showNewArrivals = newest.length >= 6
+  const currentYear = new Date().getFullYear()
 
   return (
     <main id="main-content" tabIndex={-1}>
@@ -147,7 +151,7 @@ export default async function ShopPage({
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
         <div className="max-w-5xl mx-auto px-4 py-6 text-center text-xs text-on-surface-muted">
-          © {new Date().getFullYear()} {shop.name}
+          © {currentYear} {shop.name}
         </div>
       </footer>
     </main>

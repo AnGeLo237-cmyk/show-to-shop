@@ -1,4 +1,289 @@
 {
+  "landing": {
+    "meta": {
+      "title": "ShowToShop — Create your shop catalog in 5 minutes",
+      "description": "Create and share your shop catalog in minutes. Share it on WhatsApp and receive orders."
+    },
+    "nav": {
+      "login": "Sign in",
+      "register": "Create my shop",
+      "dashboard": "My dashboard"
+    },
+    "hero": {
+      "badge": "Free · No credit card",
+      "title": "Create your shop catalog in 5 minutes",
+      "subtitle": "Share it on WhatsApp. Receive orders. Manage products, categories and inquiries from one place.",
+      "primaryCta": "Create my shop — free",
+      "dashboardCta": "Go to my dashboard",
+      "secondaryCta": "See an example",
+      "hint": "No setup. No credit card. Start in 5 minutes."
+    },
+    "howItWorks": {
+      "title": "How it works",
+      "subtitle": "Three steps, five minutes, zero friction.",
+      "step1": {
+        "title": "Sign up",
+        "description": "Create your account in 30 seconds with your email."
+      },
+      "step2": {
+        "title": "Add your products",
+        "description": "Photos, names, prices, categories. Your catalog comes to life."
+      },
+      "step3": {
+        "title": "Share the link",
+        "description": "Send your shop link on WhatsApp, Instagram, etc."
+      }
+    },
+    "example": {
+      "title": "A storefront built for your customers",
+      "description": "Your products appear in an elegant grid, with search, filters, and a WhatsApp button on each product page. Your customers order in one tap.",
+      "bullet1": "Modern, mobile-first responsive design",
+      "bullet2": "Pre-filled WhatsApp button on each product",
+      "bullet3": "Search, filters and price sorting",
+      "cta": "View the demo shop",
+      "fakeSubtitle": "Fashion shop — Douala"
+    },
+    "features": {
+      "title": "Everything you need to sell",
+      "subtitle": "Features designed for merchants, not for developers.",
+      "f1": {
+        "title": "Unlimited catalog",
+        "description": "Add as many products and categories as you need, with no limit."
+      },
+      "f2": {
+        "title": "WhatsApp built-in",
+        "description": "Receive orders directly on WhatsApp, without any middleman."
+      },
+      "f3": {
+        "title": "Statistics",
+        "description": "Track views, clicks and inquiries received to sell better."
+      },
+      "f4": {
+        "title": "FR / EN bilingual",
+        "description": "French or English interface, your choice."
+      }
+    },
+    "cta": {
+      "title": "Ready to sell online?",
+      "subtitle": "Join the merchants using ShowToShop to digitize their shop.",
+      "primaryCta": "Create my shop — free",
+      "dashboardCta": "Go to my dashboard"
+    },
+    "footer": {
+      "rights": "All rights reserved.",
+      "login": "Sign in",
+      "register": "Create an account"
+    }
+  },  
+  "auth": {
+    "login": {
+      "title": "Sign in",
+      "subtitle": "Sign in to your merchant account.",
+      "emailLabel": "Email",
+      "emailPlaceholder": "you@example.com",
+      "passwordLabel": "Password",
+      "passwordPlaceholder": "Your password",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "noAccount": "Don't have an account yet?",
+      "registerLink": "Create an account",
+      "forgotPasswordLink": "Forgot password?",
+      "successConfirmed": "Email confirmed! You can now sign in.",
+      "successReset": "Password changed! Sign in with your new password."
+    },
+    "register": {
+      "title": "Create an account",
+      "subtitle": "Sign up to create your catalog.",
+      "emailLabel": "Email",
+      "emailPlaceholder": "you@example.com",
+      "passwordLabel": "Password",
+      "passwordHint": "At least 8 characters, with 1 letter and 1 digit.",
+      "passwordPlaceholder": "8 characters minimum",
+      "confirmPasswordLabel": "Confirm password",
+      "confirmPasswordPlaceholder": "Repeat your password",
+      "termsNotice": "By signing up, you agree to our terms of service.",
+      "submit": "Create my account",
+      "submitting": "Creating…",
+      "hasAccount": "Already have an account?",
+      "loginLink": "Sign in",
+      "success": "Account created! Check your inbox to confirm your email."
+    },
+    "verifyEmail": {
+      "title": "Check your inbox",
+      "subtitle": "We've sent a confirmation link to your email address.",
+      "emailLabel": "Email address",
+      "checkSpam": "If you don't see the email, check your spam folder.",
+      "resend": "Resend email",
+      "resending": "Sending…",
+      "resendSuccess": "Email resent!",
+      "resendError": "Could not resend email. Please try again later.",
+      "backToLogin": "Back to sign in"
+    },
+    "forgotPassword": {
+      "title": "Forgot password",
+      "subtitle": "Enter your email to receive a reset link.",
+      "emailLabel": "Email",
+      "emailPlaceholder": "you@example.com",
+      "submit": "Send reset link",
+      "submitting": "Sending…",
+      "success": "If an account exists for this email, you'll receive a reset link.",
+      "backToLogin": "Back to sign in"
+    },
+    "resetPassword": {
+      "title": "New password",
+      "subtitle": "Choose a new password for your account.",
+      "passwordLabel": "New password",
+      "passwordHint": "At least 8 characters, with 1 letter and 1 digit.",
+      "passwordPlaceholder": "8 characters minimum",
+      "confirmPasswordLabel": "Confirm password",
+      "confirmPasswordPlaceholder": "Repeat the password",
+      "submit": "Update password",
+      "submitting": "Updating…",
+      "expired": "The link has expired or is invalid. Request a new one.",
+      "requestNewLink": "Request a new link",
+      "success": "Password updated successfully."
+    },
+    "passwordInput": {
+      "show": "Show password",
+      "hide": "Hide password"
+    },
+    "errors": {
+      "email_required": "Email is required.",
+      "email_invalid": "Invalid email format.",
+      "email_too_long": "Email is too long (254 characters max).",
+      "password_required": "Password is required.",
+      "password_too_short": "Password must be at least 8 characters.",
+      "password_too_long": "Password is too long (72 characters max).",
+      "password_no_letter": "Password must contain at least one letter.",
+      "password_no_digit": "Password must contain at least one digit.",
+      "confirm_required": "Please confirm your password.",
+      "confirm_mismatch": "Passwords do not match.",
+      "invalid_credentials": "Incorrect email or password.",
+      "email_not_confirmed": "Please confirm your email before signing in.",
+      "email_exists": "An account already exists with this email.",
+      "weak_password": "Password too weak. Use at least 8 characters with letters and digits.",
+      "rate_limit": "Too many attempts. Please try again in a few minutes.",
+      "same_password": "New password must be different from the old one.",
+      "invalid_token": "The link is invalid or has expired.",
+      "generic": "Something went wrong. Please try again.",
+      "email_not_authorized": "This email cannot receive test emails. Configure a verified SMTP domain."      
+    }
+  },
+  "admin": {
+    "security": {
+      "title": "Security",
+      "subtitle": "Protect your admin account.",
+      "mfaTitle": "Two-factor authentication",
+      "mfaDescription": "Strengthen your admin account with a TOTP app (Google Authenticator, Authy, 1Password).",
+      "enableMfa": "Enable 2FA",
+      "mfaEnabled": "2FA enabled",
+      "disableMfa": "Disable 2FA",
+      "disableConfirm": "Disable 2FA? Your account will be less secure.",
+      "scanHint": "Scan this QR code with your authenticator app.",
+      "manualEntry": "Manual entry",
+      "enterCode": "Enter the 6-digit code",
+      "verify": "Verify",
+      "warningTitle": "Important",
+      "warningBody": "2FA is mandatory for all admin actions (activate/deactivate shops). Without it, you cannot modify the platform.",
+      "challengeTitle": "Two-step verification",
+      "challengeSubtitle": "Enter the 6-digit code from your authenticator app.",
+      "noFactorError": "No 2FA factor configured. Enable 2FA first."
+    },  
+    "sidebar": {
+      "overview": "Overview",
+      "shops": "Shops",
+      "users": "Users",
+      "audit": "Audit log",
+      "backToSite": "Back to site",
+      "logout": "Log out",
+      "openMenu": "Open menu",
+      "closeMenu": "Close menu"
+    },
+    "overview": {
+      "title": "Overview",
+      "subtitle": "Key platform metrics.",
+      "activeShops": "Active shops",
+      "inactiveShops": "Inactive shops",
+      "totalProducts": "Products",
+      "totalInquiries": "Inquiries received",
+      "totalAdmins": "Administrators",
+      "recentShops": "Recently created shops",
+      "recentActivity": "Recent activity",
+      "noRecentActivity": "No recent activity."
+    },
+    "shops": {
+      "title": "Shops",
+      "subtitle": "Manage all shops on the platform.",
+      "search": "Search by name or slug…",
+      "filterAll": "All",
+      "filterActive": "Active",
+      "filterInactive": "Inactive",
+      "empty": "No shops.",
+      "colName": "Name",
+      "colOwner": "Owner",
+      "colStatus": "Status",
+      "colProducts": "Products",
+      "colCreated": "Created",
+      "colActions": "Actions",
+      "statusActive": "Active",
+      "statusInactive": "Inactive",
+      "view": "View",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "deactivateConfirm": "Deactivate this shop? It will no longer be accessible to visitors.",
+      "activateConfirm": "Reactivate this shop? It will become visible again.",
+      "page": "Page {current} of {total}"
+    },
+    "shopDetail": {
+      "confirmTyping": "To confirm, type the exact shop slug:",
+      "cancel": "Cancel",      
+      "title": "Shop details",
+      "back": "Back to list",
+      "info": "Information",
+      "owner": "Owner",
+      "createdAt": "Created on",
+      "lastUpdated": "Updated",
+      "status": "Status",
+      "catalog": "Catalog",
+      "products": "{count} published product(s) out of {total}",
+      "inquiries": "Recent inquiries",
+      "noInquiries": "No inquiries.",
+      "viewShop": "View shop ↗",
+      "activate": "Activate shop",
+      "deactivate": "Deactivate shop",
+      "deactivateWarning": "An inactive shop can no longer receive orders, but its data is preserved.",
+      "activateWarning": "The shop will become accessible to visitors again."
+    },
+    "users": {
+      "title": "Users",
+      "subtitle": "List of registered merchants.",
+      "empty": "No users.",
+      "colEmail": "Email",
+      "colShops": "Shops",
+      "colCreated": "Registered",
+      "colAdmin": "Admin",
+      "isAdmin": "Admin",
+      "notAdmin": "Merchant"
+    },
+    "audit": {
+      "title": "Audit log",
+      "subtitle": "History of all admin actions.",
+      "empty": "No actions recorded.",
+      "colDate": "Date",
+      "colAdmin": "Admin",
+      "colAction": "Action",
+      "colTarget": "Target",
+      "actionShopActivated": "Shop activated",
+      "actionShopDeactivated": "Shop deactivated",
+      "actionAdminGranted": "Admin granted",
+      "actionAdminRevoked": "Admin revoked"
+    },
+    "common": {
+      "loading": "Loading…",
+      "error": "Something went wrong.",
+      "back": "Back"
+    }
+  },
   "vitrine": {
     "notFound": {
       "title": "Shop not found",
@@ -111,6 +396,7 @@
       "decrease": "Decrease quantity",
       "remove": "Remove from cart",
       "itemCount": "{count, plural, =0 {Empty cart} one {1 item} other {# items}}",
+      "refreshCart": "Update prices and names",
       "errors": {
         "currency_mismatch": "Your cart already contains products in {current}. Clear it to add a product in {item}.",
         "max_lines_reached": "Maximum 20 different products per order.",
@@ -127,11 +413,98 @@
         "stockAdjustedDetail": "{requested} requested → {available} available",
         "confirmHint": "The summary will use current prices and stock.",
         "confirm": "Send anyway",
-        "cancel": "Cancel"
+        "cancel": "Cancel",
+        "nameChangedTitle": "Updated product names"
       }
     }
   },  
   "dashboard": {
+    "home": {
+      "greeting": "Welcome to your dashboard",
+      "subtitle": "Here's an overview of your shop today.",
+      "kpi": {
+        "totalProducts": "Products",
+        "publishedProducts": "Published",
+        "unreadInquiries": "Unread inquiries",
+        "draftProducts": "Drafts"
+      },
+      "shopPreview": {
+        "title": "Your storefront",
+        "viewShop": "View shop",
+        "noDescription": "No description yet.",
+        "inactive": "Inactive shop"
+      },
+      "recentInquiries": {
+        "title": "Recent inquiries",
+        "viewAll": "View all",
+        "empty": "No inquiries yet.",
+        "anonymous": "Anonymous visitor",
+        "aboutProduct": "About {product}"
+      },
+      "recentProducts": {
+        "title": "Recent products",
+        "viewAll": "View all",
+        "empty": "No products yet.",
+        "statusPublished": "Published",
+        "statusDraft": "Draft",
+        "statusArchived": "Archived",
+        "edit": "Edit"
+      },
+      "quickActions": {
+        "title": "Quick actions",
+        "addProduct": "+ Product",
+        "addCategory": "+ Category",
+        "viewInquiries": "Inquiries",
+        "viewStats": "Statistics"
+      }
+    },    
+    "shopInfo": {
+      "title": "Settings",
+      "subtitle": "Manage your shop information.",
+      "infoSection": "Shop information",
+      "appearanceSection": "Appearance",
+      "slugLabel": "Shop address",
+      "slugHint": "The slug cannot be changed (stable URL for sharing).",
+      "nameLabel": "Shop name",
+      "descriptionLabel": "Description",
+      "whatsappLabel": "WhatsApp number",
+      "emailLabel": "Contact email",
+      "addressLabel": "Physical address",
+      "addressPlaceholder": "E.g. 123 Market Street, Douala",
+      "instagramLabel": "Instagram (URL)",
+      "facebookLabel": "Facebook (URL)",
+      "logoLabel": "Shop logo",
+      "save": "Save",
+      "saving": "Saving…",
+      "openingHours": {
+        "label": "Opening hours",
+        "open": "Open",
+        "to": "to",
+        "days": {
+          "monday": "Monday",
+          "tuesday": "Tuesday",
+          "wednesday": "Wednesday",
+          "thursday": "Thursday",
+          "friday": "Friday",
+          "saturday": "Saturday",
+          "sunday": "Sunday"
+        }
+      },
+      "errors": {
+        "name_too_short": "Name must be at least 2 characters.",
+        "name_too_long": "Name must not exceed 100 characters.",
+        "description_too_long": "Description must not exceed 500 characters.",
+        "whatsapp_required": "WhatsApp number is required.",
+        "whatsapp_invalid": "Expected format: +237 6XX XXX XXX (international prefix).",
+        "email_invalid": "Invalid email address.",
+        "address_too_long": "Address must not exceed 200 characters.",
+        "opening_hours_invalid": "Invalid opening hours. Each open day must have both an opening and a closing time.",
+        "instagram_invalid": "Invalid Instagram URL (must start with https://instagram.com/).",
+        "facebook_invalid": "Invalid Facebook URL (must start with https://facebook.com/).",
+        "session_expired": "Session expired. Please sign in again.",
+        "generic": "Something went wrong. Please try again."
+      }
+    },    
     "stats": {
       "title": "Statistics",
       "subtitle": "Track interest in your catalog.",

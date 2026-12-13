@@ -128,13 +128,14 @@ export function AddToCartButton({
         type="button"
         onClick={handleClick}
         aria-label={t("addToCart")}
-        className={`w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg text-sm font-medium transition-all ${
-          feedback === "added"
-            ? "bg-green-600 text-white"
-            : feedback === "error"
-            ? "bg-red-50 border-2 border-red-300 text-red-700 dark:bg-red-950 dark:border-red-800 dark:text-red-200"
-            : "border-2 border-primary text-primary bg-primary/5 hover:bg-primary/10"
-        }`}
+        className={`w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg
+                    text-sm font-medium transition-all duration-200
+                    ${feedback === "added"
+                      ? "bg-green-600 text-white shadow-sm"
+                      : feedback === "error"
+                      ? "bg-red-50 border-2 border-red-300 text-red-700 dark:bg-red-950 dark:border-red-800 dark:text-red-200"
+                      : "border-2 border-primary text-primary bg-primary/5 hover:bg-primary hover:text-white hover:shadow-lg hover:shadow-primary/30 hover:-translate-y-0.5 active:translate-y-0 active:shadow-md"
+                    }`}
       >
         <CartIcon />
         <span className="text-center leading-tight">{label}</span>
@@ -142,20 +143,21 @@ export function AddToCartButton({
     )
   }
 
-  // variant "card"
+  // variant "card" — plus discret, sans débordement
   return (
     <div className="relative">
       <button
         type="button"
         onClick={handleClick}
         aria-label={t("addToCart")}
-        className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium shadow-sm transition-all ${
-          feedback === "added"
-            ? "bg-green-600 text-white"
-            : feedback === "error"
-            ? "bg-red-600 text-white"
-            : "bg-surface text-on-surface border border-border hover:border-primary hover:text-primary"
-        }`}
+        className={`inline-flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg
+                    text-xs font-medium shadow-sm transition-all duration-200
+                    ${feedback === "added"
+                      ? "bg-green-600 text-white"
+                      : feedback === "error"
+                      ? "bg-red-600 text-white"
+                      : "bg-surface text-on-surface border border-border hover:border-primary hover:text-primary hover:shadow-md hover:-translate-y-0.5"
+                    }`}
       >
         <CartIcon size={14} />
         <span className="hidden sm:inline">

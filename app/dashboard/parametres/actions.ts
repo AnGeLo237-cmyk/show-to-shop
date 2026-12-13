@@ -20,6 +20,11 @@ import { revalidatePath } from "next/cache"
 import { cookies } from "next/headers"
 import { COOKIE_NAME } from "@/i18n/request"
 import { createClient } from "@/lib/supabase/server"
+import { uploadShopLogo } from "@/lib/dashboard/upload-logo"
+import {
+  validateShopInfoInput,
+  type ShopInfoFormErrors,
+} from "@/lib/validation/shop-info"
 import type {
   ThemeMode,
   ShopLanguage,
@@ -87,7 +92,7 @@ async function updateShopField(
     .from("shops")
     .update({ [field]: value })
     .eq("id", shopId)
-    .select("id") // ← forcе le retour des lignes affectées
+    .select("id") // ← force le retour des lignes affectées
 
   if (error) {
     return { success: false, error: error.message }
@@ -189,5 +194,84 @@ export async function updateCatalogLayout(
   if (!result.success) return result
 
   revalidatePath("/dashboard/parametres")
+  return { success: true }
+}
+
+// =============================================================================
+// updateShopInfo — Édition des informations métier de la boutique
+// -----------------------------------------------------------------------------
+// Met à jour : name, description, whatsapp, email, address, opening_hours,
+// instagram_url, facebook_url.
+// Le SLUG n'est PAS modifié (URL stable).
+// Logo : traité séparément (uploadShopLogo), avec cache-busting sur l'URL.
+// =============================================================================
+
+export type ShopInfoActionResult =
+  | { success: true }
+  | { success: false; errors?: ShopInfoFormErrors; errorCode?: string }
+
+export async function updateShopInfo(
+  _prev: ShopInfoActionResult | null,
+  formData: FormData
+): Promise<ShopInfoActionResult> {
+  const validation = validateShopInfoInput(formData)
+  if (!validation.ok || !validation.data) {
+    return { success: false, errors: validation.errors }
+  }
+  const input = validation.data
+
+  const owned = await getOwnedShopId()
+  if ("error" in owned) return { success: false, errorCode: owned.error }
+
+  const supabase = await createClient()
+
+  // --- Logo (optionnel) -----------------------------------------------------
+  // Si un fichier est fourni, on l'upload d'abord pour obtenir l'URL.
+  // En cas d'échec, on retourne une erreur explicite.
+  let logoUrl: string | null = null
+  const logoFile = formData.get("logo")
+  if (logoFile instanceof File && logoFile.size > 0) {
+    const upload = await uploadShopLogo(supabase, owned.shopId, logoFile)
+    if ("error" in upload) {
+      return { success: false, errorCode: upload.error }
+    }
+    logoUrl = upload.url
+  }
+
+  // --- Update ---------------------------------------------------------------
+  const updatePayload: Record<string, unknown> = {
+    name: input.name,
+    description: input.description,
+    whatsapp_number: input.whatsapp_number,
+    contact_email: input.contact_email,
+    address: input.address,
+    opening_hours: input.opening_hours,
+    instagram_url: input.instagram_url,
+    facebook_url: input.facebook_url,
+  }
+  if (logoUrl) updatePayload.logo_url = logoUrl
+
+  // ✅ .select("id, slug, description, address") : force PostgREST à retourner
+  //    les lignes réellement mises à jour. Un tableau vide = RLS a filtré.
+  const { data, error } = await supabase
+    .from("shops")
+    .update(updatePayload)
+    .eq("id", owned.shopId)
+    .select("id")
+
+  if (error) {
+    return { success: false, errorCode: "database_error" }
+  }
+  if (!data || data.length === 0) {
+    // RLS a filtré : la session n'était plus valide au moment de l'UPDATE
+    return { success: false, errorCode: "session_expired" }
+  }
+
+  // ✅ Revalidation CIBLÉE : seules les routes réellement impactées sont
+  //    invalidées. Éviter revalidatePath("/", "layout") qui invaliderait
+  //    toute l'application à chaque édition.
+  revalidatePath("/dashboard/parametres")
+  revalidatePath("/dashboard", "layout")
+
   return { success: true }
 }

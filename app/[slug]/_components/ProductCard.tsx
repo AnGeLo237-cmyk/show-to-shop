@@ -161,7 +161,7 @@ export function ProductCard({
   }
 
   // ===========================================================================
-  // VARIANTE GRILLE (par défaut)
+  // VARIANTE GRILLE (par défaut) — refonte aérée
   // ===========================================================================
   return (
     <div
@@ -170,12 +170,12 @@ export function ProductCard({
     >
       <Link
         href={href}
-        className="flex flex-col rounded-xl overflow-hidden border border-border bg-surface-muted
+        className="flex flex-col h-full rounded-xl overflow-hidden border border-border bg-surface-muted
                    hover:border-primary hover:shadow-lg hover:-translate-y-1
                    transition-all duration-200"
       >
         {/* Image + badges */}
-        <div className="relative aspect-square overflow-hidden bg-surface">
+        <div className="relative aspect-square overflow-hidden bg-surface flex-shrink-0">
           {mainImage ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -187,21 +187,18 @@ export function ProductCard({
             <ImageFallback name={product.name} />
           )}
 
-          {/* Badge featured (haut-gauche) */}
           {product.is_featured && (
             <span className="absolute top-3 left-3 text-[10px] font-semibold uppercase tracking-wider px-2 py-1 rounded-md bg-primary text-white shadow-sm">
               ★ {t("featured")}
             </span>
           )}
 
-          {/* Badge nouveau (haut-droit) */}
           {product.is_new && (
             <span className="absolute top-3 right-3 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md border border-on-surface/20 bg-surface/90 backdrop-blur text-on-surface shadow-sm">
               {t("new")}
             </span>
           )}
 
-          {/* Overlay rupture de stock */}
           {isOutOfStock && (
             <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
               <span className="text-white text-sm font-medium px-3 py-1 rounded bg-red-600">
@@ -211,20 +208,25 @@ export function ProductCard({
           )}
         </div>
 
-        {/* Contenu — pr-10 réserve l'espace pour le bouton panier en bas à droite */}
-        <div className="p-4 flex flex-col gap-1.5">
+        {/* Contenu — hiérarchie claire : catégorie discrète, nom dominant, prix + stock alignés */}
+        <div className="flex flex-col flex-1 p-3.5 gap-2">
+          {/* Catégorie — petite, discrète, sur une ligne */}
           {product.category_name && (
-            <p className="text-[11px] font-medium uppercase tracking-wider text-on-surface-muted">
+            <p className="text-[10px] font-medium uppercase tracking-wider text-on-surface-muted truncate">
               {product.category_name}
             </p>
           )}
-          <h3 className="font-semibold text-on-surface line-clamp-2 leading-snug">
+
+          {/* Nom — 2 lignes max, taille dominante */}
+          <h3 className="text-sm font-semibold text-on-surface leading-snug line-clamp-2 min-h-[2.5em]">
             {product.name}
           </h3>
-          <div className="flex items-center justify-between mt-1 pr-10">
+
+          {/* Prix + stock — alignés en bas */}
+          <div className="mt-auto pt-1 flex items-center justify-between gap-2 pr-10">
             <PriceTag price={product.price} currency={product.currency} size="md" />
             {isLowStock && !isOutOfStock && (
-              <span className="text-[10px] text-orange-600 dark:text-orange-400 font-medium">
+              <span className="text-[10px] text-orange-600 dark:text-orange-400 font-medium whitespace-nowrap">
                 {t("stockLow", { count: product.stock! })}
               </span>
             )}
@@ -232,7 +234,7 @@ export function ProductCard({
         </div>
       </Link>
 
-      {/* Bouton panier en absolu, hors du Link */}
+      {/* Bouton panier — centré dans la carte, avec marge interne qui le garde à l'intérieur */}
       {!isOutOfStock && (
         <div className="absolute bottom-3 right-3 z-10">
           <AddToCartButton product={cartPayload} variant="card" />

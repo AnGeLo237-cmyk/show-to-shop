@@ -8,6 +8,7 @@
 
 import { createClient } from "@/lib/supabase/server"
 import type { Product, ProductImage } from "@/lib/types/shop"
+import { cache } from "react"
 
 const NEW_PRODUCT_THRESHOLD_DAYS = 14
 
@@ -91,7 +92,7 @@ async function enrichProducts(
   }))
 }
 
-export async function getShopBySlug(slug: string): Promise<PublicShop | null> {
+export const getShopBySlug = cache(async (slug: string): Promise<PublicShop | null> => {
   const supabase = await createClient()
   const { data } = await supabase
     .from("shops")
@@ -102,7 +103,7 @@ export async function getShopBySlug(slug: string): Promise<PublicShop | null> {
     .eq("is_active", true)
     .maybeSingle()
   return data
-}
+})
 
 export async function getShopCategories(shopId: string) {
   const supabase = await createClient()

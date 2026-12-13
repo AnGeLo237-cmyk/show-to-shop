@@ -116,3 +116,45 @@ export type AnalyticsEventType =
   | "contact_submit"       // Formulaire de contact envoyé
   | "cart_add"             // Produit ajouté au panier
   | "checkout_whatsapp"    // Envoi du récapitulatif via WhatsApp
+
+//
+export type DayKey =
+  | "monday" | "tuesday" | "wednesday" | "thursday"
+  | "friday" | "saturday" | "sunday"
+
+export interface DaySchedule {
+  closed: boolean
+  open: string    // "HH:MM" ou "" si fermé
+  close: string
+}
+
+export type OpeningHours = Record<DayKey, DaySchedule>
+
+export const EMPTY_OPENING_HOURS: OpeningHours = {
+  monday:    { closed: false, open: "09:00", close: "18:00" },
+  tuesday:   { closed: false, open: "09:00", close: "18:00" },
+  wednesday: { closed: false, open: "09:00", close: "18:00" },
+  thursday:  { closed: false, open: "09:00", close: "18:00" },
+  friday:    { closed: false, open: "09:00", close: "18:00" },
+  saturday:  { closed: false, open: "09:00", close: "13:00" },
+  sunday:    { closed: true,  open: "",      close: "" },
+}
+
+/**
+ * Informations métier éditables d'une boutique (Phase F).
+ * Distinctes de ShopSettings (thème, langue, disposition).
+ * Le `slug` n'est PAS éditable (URL stable).
+ */
+export interface ShopInfoEditable {
+  id: string
+  slug: string
+  name: string
+  description: string | null
+  whatsapp_number: string
+  contact_email: string | null
+  logo_url: string | null
+  address: string | null
+  opening_hours: OpeningHours | null
+  instagram_url: string | null
+  facebook_url: string | null
+}

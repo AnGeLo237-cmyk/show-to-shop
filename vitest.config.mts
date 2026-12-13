@@ -19,5 +19,22 @@ export default defineConfig({
     environment: "jsdom",
     globals: true, // permet d'utiliser describe/it/expect sans import
     setupFiles: ["./vitest.setup.ts"], // fichier de setup optionnel
+    //
+    include: [
+      "**/*.test.ts",
+      "**/*.test.tsx",
+    ],    
+    // ✅ CRUCIAL : exclure les tests Playwright (e2e/) et les dossiers
+    //    générés. Sans cela, Vitest tente d'exécuter les .spec.ts de
+    //    Playwright, ce qui lève "Playwright Test did not expect test()".
+    exclude: [
+      "**/node_modules/**",
+      "**/dist/**",
+      "**/.next/**",
+      "**/coverage/**",
+      "**/e2e/**",              // ← tests Playwright
+      "**/playwright-report/**",
+      "**/test-results/**",
+    ],    
   },
 })

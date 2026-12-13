@@ -43,15 +43,11 @@ export function CheckoutConfirmModal({
   const t = useTranslations("vitrine.cart.checkoutModal")
   const locale = useLocale() as "fr" | "en"
 
-  const hasChanges =
-    data.unavailable.length > 0 ||
-    data.priceChanged.length > 0 ||
-    data.stockAdjusted.length > 0
-
   return (
     <div
       role="dialog"
       aria-modal="true"
+      data-testid="checkout-confirm-modal"
       className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/60 p-0 sm:p-4"
       onClick={onCancel}
     >
@@ -61,12 +57,8 @@ export function CheckoutConfirmModal({
       >
         <div className="p-5 space-y-4">
           <div>
-            <h2 className="text-lg font-bold text-on-surface">
-              {t("title")}
-            </h2>
-            <p className="text-sm text-on-surface-muted mt-1">
-              {t("subtitle")}
-            </p>
+            <h2 className="text-lg font-bold text-on-surface">{t("title")}</h2>
+            <p className="text-sm text-on-surface-muted mt-1">{t("subtitle")}</p>
           </div>
 
           {/* Produits retirés */}
@@ -80,6 +72,23 @@ export function CheckoutConfirmModal({
                   <li key={id} className="flex items-start gap-2">
                     <span aria-hidden="true">✕</span>
                     <span>{t("unavailableItem")}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {/* Noms modifiés */}
+          {data.nameChanged.length > 0 && (
+            <section className="rounded-lg border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 p-3">
+              <p className="text-sm font-semibold text-blue-800 dark:text-blue-200 mb-2">
+                {t("nameChangedTitle")}
+              </p>
+              <ul className="space-y-1.5 text-sm text-blue-800 dark:text-blue-200">
+                {data.nameChanged.map((nc) => (
+                  <li key={nc.productId}>
+                    <p className="text-xs opacity-80 line-through">{nc.oldName}</p>
+                    <p className="font-medium">{nc.newName}</p>
                   </li>
                 ))}
               </ul>
@@ -132,18 +141,13 @@ export function CheckoutConfirmModal({
             </section>
           )}
 
-          {/* Info : le message utilisera les données actuelles */}
-          {hasChanges && (
-            <p className="text-xs text-on-surface-muted">
-              {t("confirmHint")}
-            </p>
-          )}
+          <p className="text-xs text-on-surface-muted">{t("confirmHint")}</p>
 
-          {/* Actions */}
           <div className="flex gap-2 pt-2">
             <button
               type="button"
               onClick={onCancel}
+              data-testid="checkout-cancel"
               className="flex-1 px-4 py-2.5 rounded-lg text-sm font-medium border border-border text-on-surface hover:bg-surface-muted"
             >
               {t("cancel")}
@@ -151,6 +155,7 @@ export function CheckoutConfirmModal({
             <button
               type="button"
               onClick={onConfirm}
+              data-testid="checkout-confirm"
               className="flex-1 px-4 py-2.5 rounded-lg bg-[#25D366] text-white text-sm font-medium hover:bg-[#1ebe57] whatsapp-btn"
             >
               {t("confirm")}

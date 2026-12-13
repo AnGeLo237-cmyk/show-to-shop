@@ -23,7 +23,7 @@ import {
   type CheckoutResult,
 } from "@/app/[slug]/actions-checkout"
 import { CartItemRow } from "./CartItemRow"
-import { CheckoutConfirmModal } from "../cart/CheckoutConfirmModal"
+import { CheckoutConfirmModal } from "./CheckoutConfirmModal"
 
 export function CartDrawer({
   open,
@@ -76,7 +76,7 @@ export function CartDrawer({
       return `${price} ${currency}`
     }
   }
-
+  
   // ---------------------------------------------------------------------------
   // Étape 1 : clic « Envoyer sur WhatsApp » → refetch serveur
   // ---------------------------------------------------------------------------
@@ -91,6 +91,7 @@ export function CartDrawer({
           productId: i.productId,
           quantity: i.quantity,
           oldPrice: i.price,
+          oldName: i.name, // ✅ NOUVEAU
         }))
       )
 
@@ -103,7 +104,8 @@ export function CartDrawer({
       const hasChanges =
         data.unavailable.length > 0 ||
         data.priceChanged.length > 0 ||
-        data.stockAdjusted.length > 0
+        data.stockAdjusted.length > 0 ||
+        data.nameChanged.length > 0 // ✅ NOUVEAU
 
       if (hasChanges) {
         setCheckoutData(data)
@@ -114,19 +116,64 @@ export function CartDrawer({
   }
 
   // ---------------------------------------------------------------------------
-  // Étape 2 : envoi effectif
+  // Étape 2 : envoi effectif + SYNC du panier local
   // ---------------------------------------------------------------------------
   function sendToWhatsApp(data: CheckoutResult) {
     const baseUrl =
       typeof window !== "undefined" ? window.location.origin : ""
 
+    // ✅ SYNCHRONISATION : met à jour le panier local avec les données fraîches
+    //    (nom, prix, image) AVANT la génération du message. Cela garantit :
+    //    · cohérence entre drawer et message
+    //    · prochaine ouverture du drawer = données à jour
+    //    · pas de re-détection de "changement" au prochain checkout
+    for (const vi of data.validatedItems) {
+      const localItem = cart.state.items.find(
+        (i) => i.productId === vi.productId
+      )
+      // Le produit est déjà dans le panier (validatedItems = intersection)
+      if (localItem) {
+        // Mise à jour ciblée : nom, prix, devise, image, quantité
+        // On utilise addItem avec la quantité finale pour écraser proprement.
+        // ⚠️ addItem incrémente, donc on retire d'abord l'ancien puis on ajoute.
+        if (
+          localItem.name !== vi.name ||
+          localItem.price !== vi.price ||
+          localItem.quantity !== vi.quantity ||
+          localItem.imageUrl !== vi.imageUrl
+        ) {
+          // Retire l'ancienne ligne
+          cart.removeItem(vi.productId)
+          // Ajoute la version fraîche avec la bonne quantité
+          cart.addItem(
+            {
+              productId: vi.productId,
+              slug: vi.slug,
+              name: vi.name,
+              price: vi.price,
+              currency: vi.currency,
+              imageUrl: vi.imageUrl,
+              stock: localItem.stock,
+            },
+            vi.quantity
+          )
+        }
+      }
+    }
+
+    // Retire les produits indisponibles du panier local
+    for (const unavailableId of data.unavailable) {
+      cart.removeItem(unavailableId)
+    }
+
+    // Génère le message avec les données fraîches
     const itemsForMessage = data.validatedItems.map((vi) => ({
       productId: vi.productId,
       slug: vi.slug,
       name: vi.name,
       price: vi.price,
       currency: vi.currency,
-      imageUrl: null,
+      imageUrl: vi.imageUrl,
       stock: null,
       quantity: vi.quantity,
       addedAt: 0,
@@ -146,12 +193,13 @@ export function CartDrawer({
     const url = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`
     window.open(url, "_blank", "noopener,noreferrer")
 
-    // ✅ Tracking checkout_whatsapp
     trackEventClient("checkout_whatsapp", data.shopId, null).catch(() => {})
 
     setCheckoutData(null)
     onClose()
   }
+
+  // ... reste inchangé
 
   function handleConfirmFromModal() {
     if (!checkoutData) return
@@ -271,6 +319,16 @@ export function CartDrawer({
                     {formatPrice(cart.subtotal, currency)}
                   </span>
                 </div>
+
+                {/* Bouton pour rafraîchir le panier avant de commander */}
+                <button
+                  type="button"
+                  onClick={handleCheckout} // réutilise prepareCheckout pour la synchro
+                  disabled={isPending}
+                  className="w-full text-xs text-on-surface-muted hover:text-on-surface underline py-1"
+                >
+                  {t("refreshCart")}
+                </button>
 
                 <button
                   type="button"
